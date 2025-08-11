@@ -1,0 +1,81 @@
+<script>
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightbox-img');
+  const lightboxCaption = document.getElementById('lightbox-caption');
+  const closeBtn = document.getElementById('lightbox-close');
+  const prevBtn = document.getElementById('prev');
+  const nextBtn = document.getElementById('next');
+
+  let currentIndex = 0;
+  let autoSlideInterval;
+  const cards = Array.from(document.querySelectorAll('.member-card'));
+  const imageSources = cards.map(card => card.querySelector('img').src);
+
+  // Preload all images
+  const preloadedImages = [];
+  imageSources.forEach(src => {
+    const img = new Image();
+    img.src = src;
+    preloadedImages.push(img);
+  });
+
+  function showSlide(index) {
+    lightbox.classList.remove('show'); // fade out
+    setTimeout(() => {
+      const card = cards[index];
+      lightboxImg.src = card.querySelector('img').src;
+      lightboxCaption.textContent = card.getAttribute('data-caption');
+      currentIndex = index;
+      lightbox.classList.add('show'); // fade in
+    }, 200);
+  }
+
+  function openLightbox(index) {
+    showSlide(index);
+    lightbox.style.display = 'flex';
+    startAutoSlide();
+  }
+
+  function closeLightbox() {
+    lightbox.style.display = 'none';
+    stopAutoSlide();
+  }
+
+  function nextSlide() {
+    currentIndex = (currentIndex + 1) % cards.length;
+    showSlide(currentIndex);
+  }
+
+  function prevSlideFunc() {
+    currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+    showSlide(currentIndex);
+  }
+
+  function startAutoSlide() {
+    stopAutoSlide();
+    autoSlideInterval = setInterval(nextSlide, 3000);
+  }
+
+  function stopAutoSlide() {
+    clearInterval(autoSlideInterval);
+  }
+
+  cards.forEach((card, index) => {
+    card.addEventListener('click', () => openLightbox(index));
+  });
+
+  closeBtn.addEventListener('click', closeLightbox);
+  nextBtn.addEventListener('click', () => { nextSlide(); stopAutoSlide(); });
+  prevBtn.addEventListener('click', () => { prevSlideFunc(); stopAutoSlide(); });
+
+  lightbox.addEventListener('click', (e) => {
+    if (e.target === lightbox) {
+      closeLightbox();
+    }
+  });
+
+  // Automatically open lightbox on page load
+  window.addEventListener('load', () => {
+    openLightbox(0);
+  });
+</script>
